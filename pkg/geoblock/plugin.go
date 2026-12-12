@@ -270,7 +270,7 @@ func openCatalogRow(ctx context.Context, cfg *Config, key, ownerName string, log
 			Source:          src,
 			DefaultFileName: src.DefaultFileName,
 			AllowMissing:    src.Path == "" && src.DefaultFileName == "",
-			MinAge:          dbwrappers.DefaultBINMinAge,
+			MinAge:          sourceMinAge(cfg.DatabaseSources[key], dbwrappers.DefaultBINMinAge),
 			OwnerPlugin:     ownerName,
 			OwnerLevel:      cfg.LogLevel,
 		}, logger)
@@ -287,7 +287,7 @@ func openCatalogRow(ctx context.Context, cfg *Config, key, ownerName string, log
 			Dir:             cfg.DatabaseAutoUpdateDir,
 			Source:          src,
 			DefaultFileName: src.DefaultFileName,
-			MinAge:          dbsource.DefaultMinAge,
+			MinAge:          sourceMinAge(cfg.DatabaseSources[key], dbsource.DefaultMinAge),
 		}, logger)
 		if err != nil {
 			return nil, err
