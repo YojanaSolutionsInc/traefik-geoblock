@@ -16,12 +16,19 @@ var stringLeaf = reflect.TypeOf("")
 // uint32Leaf is the dest type for FieldTypeUint32 (MaxMind ASN).
 var uint32Leaf = reflect.TypeOf(uint32(0))
 
+// float64Leaf is the dest type for FieldTypeFloat64 (lat/lon).
+var float64Leaf = reflect.TypeOf(float64(0))
+
 // destType is the reflect type for this Field's MMDB scalar.
 func destType(field Field) reflect.Type {
-	if field.scalarType() == FieldTypeUint32 {
+	switch field.scalarType() {
+	case FieldTypeUint32:
 		return uint32Leaf
+	case FieldTypeFloat64:
+		return float64Leaf
+	default:
+		return stringLeaf
 	}
-	return stringLeaf
 }
 
 // mmdbExtract is a FieldMap compiled into a dest that names only those paths.

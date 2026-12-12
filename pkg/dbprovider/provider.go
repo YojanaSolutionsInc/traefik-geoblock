@@ -14,6 +14,8 @@ const (
 	MetaContinentCode = "continent_code"
 	MetaRegion        = "region"
 	MetaCity          = "city"
+	MetaLatitude      = "latitude"
+	MetaLongitude     = "longitude"
 	MetaIsp           = "isp"
 	MetaDomain        = "domain"
 	MetaAsn           = "asn"
@@ -23,7 +25,8 @@ const (
 func MetaKeys() []string {
 	return []string{
 		MetaCountry, MetaCountryName, MetaContinent, MetaContinentCode,
-		MetaRegion, MetaCity, MetaIsp, MetaDomain, MetaAsn,
+		MetaRegion, MetaCity, MetaLatitude, MetaLongitude,
+		MetaIsp, MetaDomain, MetaAsn,
 	}
 }
 
@@ -35,6 +38,8 @@ type Record struct {
 	ContinentCode string
 	Region        string
 	City          string
+	Latitude      string
+	Longitude     string
 	Isp           string
 	Domain        string
 	Asn           string
@@ -55,6 +60,10 @@ func (r Record) Field(key string) string {
 		return r.Region
 	case MetaCity:
 		return r.City
+	case MetaLatitude:
+		return r.Latitude
+	case MetaLongitude:
+		return r.Longitude
 	case MetaIsp:
 		return r.Isp
 	case MetaDomain:
@@ -81,6 +90,10 @@ func (r *Record) Set(key, value string) {
 		r.Region = value
 	case MetaCity:
 		r.City = value
+	case MetaLatitude:
+		r.Latitude = value
+	case MetaLongitude:
+		r.Longitude = value
 	case MetaIsp:
 		r.Isp = value
 	case MetaDomain:
@@ -110,6 +123,12 @@ func (r Record) FillEmpty(src Record) Record {
 	if r.City == "" {
 		r.City = src.City
 	}
+	if r.Latitude == "" {
+		r.Latitude = src.Latitude
+	}
+	if r.Longitude == "" {
+		r.Longitude = src.Longitude
+	}
 	if r.Isp == "" {
 		r.Isp = src.Isp
 	}
@@ -126,7 +145,8 @@ func (r Record) FillEmpty(src Record) Record {
 func KnownMetaKey(key string) bool {
 	switch strings.ToLower(strings.TrimSpace(key)) {
 	case MetaCountry, MetaCountryName, MetaContinent, MetaContinentCode,
-		MetaRegion, MetaCity, MetaIsp, MetaDomain, MetaAsn:
+		MetaRegion, MetaCity, MetaLatitude, MetaLongitude,
+		MetaIsp, MetaDomain, MetaAsn:
 		return true
 	default:
 		return false
