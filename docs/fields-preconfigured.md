@@ -4,9 +4,9 @@ Named vendor column maps for a `databaseSources` row. Set `fieldsPreconfigured` 
 
 Record keys you can map in `requestHeaderEnrich`:
 
-`country`, `country_name`, `continent`, `continent_code`, `region`, `city`, `isp`, `domain`, `asn`
+`country`, `country_name`, `continent`, `continent_code`, `region`, `city`, `latitude`, `longitude`, `isp`, `domain`, `asn`
 
-Extra vendor columns (coordinates, postal code, timezone, privacy flags) stay unused. An empty Record field is written as the string `null`.
+Extra vendor columns (postal code, timezone, privacy flags) stay unused. An empty Record field is written as the string `null`.
 
 `fields` is the same map written by hand (`country.iso_code: country`, or `{ key: asn, type: uint32 }`).
 
@@ -91,8 +91,8 @@ Token download (follow redirects):
 
 | Product | Download file | `fieldsPreconfigured` | Record keys | Notes |
 | --- | --- | --- | --- | --- |
-| Lite | `ipinfo_lite.mmdb` | `ipinfo_lite` | country (`country_code`), country_name (`country`), continent, continent_code, isp (`as_name`), domain (`as_domain`), asn | No region/city. Reserved `default_ipinfo` uses this map. |
-| Core | `ipinfo_core.mmdb` | `ipinfo_core` | Lite keys plus region, city | Extra Core columns (lat/long, postal, flags) unused. |
+| Lite | `ipinfo_lite.mmdb` | `ipinfo_lite` | country (`country_code`), country_name (`country`), continent, continent_code, isp (`as_name`), domain (`as_domain`), asn | No region/city/lat/lon. Reserved `default_ipinfo` uses this map. |
+| Core | `ipinfo_core.mmdb` | `ipinfo_core` | Lite keys plus region, city, latitude, longitude | Extra Core columns (postal, flags) unused. |
 | Plus | `ipinfo_plus.mmdb` | `ipinfo_plus` | Same Record keys as Core | Plus privacy/carrier/change columns unused. |
 
 ASN values keep the official `AS15169` form (string). Do not set `type: uint32` on IPinfo `asn`.
@@ -110,7 +110,7 @@ Official binary fields: [Country](https://dev.maxmind.com/geoip/docs/databases/c
 | Product | Typical edition | `fieldsPreconfigured` | Aliases | Record keys |
 | --- | --- | --- | --- | --- |
 | Country | `GeoLite2-Country` / `GeoIP2-Country` | `maxmind_country` | `geolite2_country`, `geoip2_country` | country (`country.iso_code`), country_name (`country.names.en`), continent (`continent.names.en`), continent_code (`continent.code`) |
-| City | `GeoLite2-City` / `GeoIP2-City` | `maxmind_city` | `geolite2_city`, `geoip2_city` | Country keys plus region (`subdivisions.0.iso_code`), city (`city.names.en`) |
+| City | `GeoLite2-City` / `GeoIP2-City` | `maxmind_city` | `geolite2_city`, `geoip2_city` | Country keys plus region (`subdivisions.0.iso_code`), city (`city.names.en`), latitude (`location.latitude`), longitude (`location.longitude`) |
 | ASN | `GeoLite2-ASN` / `GeoIP2-ASN` | `maxmind_asn` | `geolite2_asn`, `geoip2_asn` | asn (`autonomous_system_number`, uint32, written with `AS` prefix), isp (`autonomous_system_organization`) |
 | ISP | `GeoIP2-ISP` (paid) | `maxmind_isp` | `geoip2_isp` | isp (`isp`), asn (`autonomous_system_number`, uint32) |
 | Domain | `GeoIP2-Domain` (paid) | `maxmind_domain` | `geoip2_domain` | domain (`domain`) |

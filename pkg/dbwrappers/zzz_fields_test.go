@@ -91,7 +91,11 @@ func TestParseField_StringAndObject(t *testing.T) {
 	if err != nil || typed.Key != dbprovider.MetaAsn || typed.Type != FieldTypeUint32 {
 		t.Fatalf("object: %+v err=%v", typed, err)
 	}
-	if _, err := ParseField(map[string]any{fieldYAMLKey: dbprovider.MetaCity, fieldYAMLType: "float64"}); err == nil {
+	coord, err := ParseField(map[string]any{fieldYAMLKey: dbprovider.MetaLatitude, fieldYAMLType: FieldTypeFloat64})
+	if err != nil || coord.Key != dbprovider.MetaLatitude || coord.Type != FieldTypeFloat64 {
+		t.Fatalf("float64: %+v err=%v", coord, err)
+	}
+	if _, err := ParseField(map[string]any{fieldYAMLKey: dbprovider.MetaCity, fieldYAMLType: "int32"}); err == nil {
 		t.Fatal("unknown type must fail")
 	}
 }

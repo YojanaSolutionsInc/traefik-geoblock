@@ -3,6 +3,7 @@ package dbwrappers
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -218,6 +219,10 @@ func binColumn(rec ip2loc.IP2Locationrecord, path string) string {
 		return usableMeta(rec.Region)
 	case "city":
 		return usableMeta(rec.City)
+	case "latitude":
+		return usableCoord(rec.Latitude, rec.Longitude)
+	case "longitude":
+		return usableCoord(rec.Longitude, rec.Latitude)
 	case "isp":
 		return usableMeta(rec.Isp)
 	case "domain":
@@ -261,4 +266,15 @@ func usableMeta(value string) string {
 		return ""
 	}
 	return value
+}
+
+// usableCoord formats an IP2Location coordinate. The SDK returns 0 when the
+// DB package has no coordinates (or no data for this IP); 0,0 is ocean, so
+// treat a zero pair as empty so enrich writes null/omits instead of "0".
+// A genuine 0 on one axis (equator/Greenwich) with non-zero on the other is kept.
+func usableCoord(value, other float32) string {
+	if value == 0 && other == 0 {
+		return ""
+	}
+	return strconv.FormatFloat(float64(value), 'f', -1, 32)
 }

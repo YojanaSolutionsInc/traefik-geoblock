@@ -68,6 +68,10 @@ func ip2locMap(city, isp, domain, asn bool) FieldMap {
 	if city {
 		m["region"] = Field{Key: dbprovider.MetaRegion}
 		m["city"] = Field{Key: dbprovider.MetaCity}
+		// City+ packages carry coordinates; country-only DBs return 0s
+		// which binColumn maps to empty.
+		m["latitude"] = Field{Key: dbprovider.MetaLatitude}
+		m["longitude"] = Field{Key: dbprovider.MetaLongitude}
 	}
 	if isp {
 		m["isp"] = Field{Key: dbprovider.MetaIsp}
