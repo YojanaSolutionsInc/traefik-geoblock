@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/david-garcia-garcia/traefik-geoblock/pkg/dbprovider"
 	"github.com/david-garcia-garcia/traefik-geoblock/pkg/dbsource"
@@ -126,6 +127,12 @@ type DatabaseSource struct {
 	Path         string            `json:"path,omitempty" mapstructure:"path"`
 	DefaultFile  string            `json:"defaultFile,omitempty" mapstructure:"defaultFile"`
 	Enabled      *bool             `json:"enabled,omitempty" mapstructure:"enabled"`
+	// MinAge is a Go duration ("24h", "720h") for how long a dated file stays
+	// current before the updater re-downloads. Empty keeps the 30-day default.
+	// Set "24h" for daily refresh checks (the updater ticks every 24h).
+	MinAge string `json:"minAge,omitempty" mapstructure:"minAge"`
+	// minAge is the parsed MinAge after Prepare (0 = default).
+	minAge time.Duration
 	// Fields maps on-disk path → Record key string, or {key, type}. Do not set with FieldsPreconfigured.
 	Fields map[string]any `json:"fields,omitempty" mapstructure:"fields"`
 	// bound is the resolved FieldMap after Prepare.
@@ -320,9 +327,33 @@ func catalogSource(cfg *Config, key, databaseType string) dbsource.Config {
 		DatabaseType:    firstNonEmpty(entry.DatabaseType, databaseType),
 		Archive:         entry.Archive,
 		Dir:             strings.TrimSpace(cfg.DatabaseAutoUpdateDir),
-		MinAge:          dbsource.DefaultMinAge,
+		MinAge:          sourceMinAge(entry, dbsource.DefaultMinAge),
 		DefaultFileName: strings.TrimSpace(entry.DefaultFile),
 	}
+}
+
+// sourceMinAge is the parsed per-source MinAge, or fallback when unset.
+func sourceMinAge(entry DatabaseSource, fallback time.Duration) time.Duration {
+	if entry.minAge > 0 {
+		return entry.minAge
+	}
+	return fallback
+}
+
+// parseSourceMinAge parses a DatabaseSource MinAge duration ("24h"). Empty is 0 (default).
+func parseSourceMinAge(raw string) (time.Duration, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return 0, nil
+	}
+	d, err := time.ParseDuration(trimmed)
+	if err != nil {
+		return 0, fmt.Errorf("invalid minAge %q: use a Go duration like \"24h\" or \"720h\"", raw)
+	}
+	if d <= 0 {
+		return 0, fmt.Errorf("invalid minAge %q: must be positive", raw)
+	}
+	return d, nil
 }
 
 // firstNonEmpty returns the first non-blank value.
@@ -426,6 +457,11 @@ func validateDatabaseSources(cfg *Config) error {
 		if databaseType != dbsource.TypeBIN && databaseType != dbsource.TypeMMDB {
 			return fmt.Errorf("databaseSources.%s: unknown or empty databaseType %q", key, entry.DatabaseType)
 		}
+		minAge, err := parseSourceMinAge(entry.MinAge)
+		if err != nil {
+			return fmt.Errorf("databaseSources.%s: %w", key, err)
+		}
+		entry.minAge = minAge
 		fields, err := resolveSourceFields(entry, databaseType)
 		if err != nil {
 			return fmt.Errorf("databaseSources.%s: %w", key, err)

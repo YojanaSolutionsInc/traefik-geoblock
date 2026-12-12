@@ -186,6 +186,57 @@ func TestNew(t *testing.T) {
 		}
 	})
 
+	t.Run("MinAgeDailyAccepted", func(t *testing.T) {
+		plugin, err := newRoute(holdCtx(t), &noopHandler{}, &Config{
+			Mode: ModeEnrichAndBlock,
+			DatabaseSources: map[string]DatabaseSource{
+				DefaultIP2LocationCatalogKey: {Enabled: boolPtr(false), DatabaseType: dbsource.TypeBIN},
+				"seed": {
+					Path:         dbFilePath,
+					DatabaseType: dbsource.TypeBIN,
+					Fields:       map[string]any{"country_short": dbprovider.MetaCountry},
+					MinAge:       "24h",
+				},
+			},
+			DisallowedStatusCode: http.StatusForbidden,
+			IPHeaders:            []string{"x-real-ip"},
+			IPHeaderStrategy:     IPHeaderStrategyCheckAll,
+		}, pluginName)
+		if err != nil {
+			t.Fatalf("minAge 24h must be accepted, got: %v", err)
+		}
+		if plugin == nil {
+			t.Fatal("expected plugin, got nil")
+		}
+	})
+
+	t.Run("MinAgeInvalidFails", func(t *testing.T) {
+		plugin, err := newRoute(holdCtx(t), &noopHandler{}, &Config{
+			Mode: ModeEnrichAndBlock,
+			DatabaseSources: map[string]DatabaseSource{
+				DefaultIP2LocationCatalogKey: {Enabled: boolPtr(false), DatabaseType: dbsource.TypeBIN},
+				"seed": {
+					Path:         dbFilePath,
+					DatabaseType: dbsource.TypeBIN,
+					Fields:       map[string]any{"country_short": dbprovider.MetaCountry},
+					MinAge:       "bogus",
+				},
+			},
+			DisallowedStatusCode: http.StatusForbidden,
+			IPHeaders:            []string{"x-real-ip"},
+			IPHeaderStrategy:     IPHeaderStrategyCheckAll,
+		}, pluginName)
+		if err == nil {
+			t.Fatal("expected error about invalid minAge")
+		}
+		if plugin != nil {
+			t.Error("expected plugin to be nil")
+		}
+		if !strings.Contains(err.Error(), "minAge") {
+			t.Errorf("expected minAge error, got: %v", err)
+		}
+	})
+
 	t.Run("FieldsAndPresetTogetherFails", func(t *testing.T) {
 		plugin, err := newRoute(holdCtx(t), &noopHandler{}, &Config{
 			Mode: ModeEnrichAndBlock,

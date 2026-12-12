@@ -263,6 +263,7 @@ databaseSources:
   #   databaseType: mmdb
   #   archive: tar.gz
   #   fieldsPreconfigured: maxmind_country
+  #   minAge: "24h"   # re-check daily (default 30d); the updater ticks every 24h
   #   headers:
   #     Authorization: "Basic YOUR_BASE64_ACCOUNTID_LICENSEKEY"
 ```
