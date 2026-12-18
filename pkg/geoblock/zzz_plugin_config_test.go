@@ -475,6 +475,29 @@ func TestNew(t *testing.T) {
 		}
 	})
 
+	t.Run("PartialOperatorRowFilled", func(t *testing.T) {
+		cfg := &Config{DatabaseSources: map[string]DatabaseSource{
+			DefaultIP2LocationCatalogKey: {Enabled: boolPtr(true), MinAge: "24h"},
+		}}
+		insertReservedCatalog(cfg)
+		row := cfg.DatabaseSources[DefaultIP2LocationCatalogKey]
+		if row.DatabaseType != dbsource.TypeBIN || row.Archive != dbsource.ArchiveZIP {
+			t.Errorf("partial row type/archive not filled: got %q %q", row.DatabaseType, row.Archive)
+		}
+		if row.DefaultFile != DefaultIP2LocationGeoFile || row.FieldsPreconfigured != dbwrappers.PresetIP2LocationLite {
+			t.Errorf("partial row defaultFile/preset not filled: got %q %q", row.DefaultFile, row.FieldsPreconfigured)
+		}
+		if row.URL != DefaultIP2LocationLiteURL {
+			t.Errorf("partial row URL not filled: got %q", row.URL)
+		}
+		if row.MinAge != "24h" {
+			t.Errorf("operator minAge must be kept: got %q", row.MinAge)
+		}
+		if !sourceEnabled(row) {
+			t.Error("operator enabled must be kept")
+		}
+	})
+
 	t.Run("OperatorDefaultCatalogKept", func(t *testing.T) {
 		custom := "https://example.com/custom.BIN.ZIP"
 		cfg := &Config{

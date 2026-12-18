@@ -400,11 +400,31 @@ func insertReservedCatalog(cfg *Config) {
 }
 
 // insertCatalogIfAbsent writes row when name is not already in the catalog.
+// When the operator supplied a partial row for a reserved key (e.g. only
+// enabled/minAge), empty fields are filled from the reserved defaults so the
+// row validates; operator-set values (including Enabled and MinAge) are kept.
 func insertCatalogIfAbsent(cfg *Config, name string, row DatabaseSource) {
-	if _, ok := cfg.DatabaseSources[name]; ok {
+	existing, ok := cfg.DatabaseSources[name]
+	if !ok {
+		cfg.DatabaseSources[name] = row
 		return
 	}
-	cfg.DatabaseSources[name] = row
+	if strings.TrimSpace(existing.URL) == "" && strings.TrimSpace(existing.Path) == "" {
+		existing.URL = row.URL
+	}
+	if strings.TrimSpace(existing.DatabaseType) == "" {
+		existing.DatabaseType = row.DatabaseType
+	}
+	if strings.TrimSpace(existing.Archive) == "" {
+		existing.Archive = row.Archive
+	}
+	if strings.TrimSpace(existing.DefaultFile) == "" {
+		existing.DefaultFile = row.DefaultFile
+	}
+	if strings.TrimSpace(existing.FieldsPreconfigured) == "" && len(existing.Fields) == 0 {
+		existing.FieldsPreconfigured = row.FieldsPreconfigured
+	}
+	cfg.DatabaseSources[name] = existing
 }
 
 // applyTempAutoUpdateDir sets a process temp dir when an enabled URL has no operator dir.
